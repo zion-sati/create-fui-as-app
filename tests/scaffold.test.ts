@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createProject } from "../src/scaffold.js";
+import { createProject, runCli } from "../src/scaffold.js";
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf8")) as unknown;
@@ -218,5 +218,17 @@ void test("createProject fails on non-empty target directory", () => {
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("--help and -h print the usage and succeed", () => {
+  for (const flag of ["--help", "-h"]) {
+    const logged: string[] = [];
+    const errors: string[] = [];
+    const code = runCli([flag], tmpdir(), { log: (message) => logged.push(message), error: (message) => errors.push(message) });
+    assert.equal(code, 0);
+    assert.deepEqual(errors, []);
+    assert.equal(logged.length, 1);
+    assert.match(logged[0] ?? "", /^Usage: create-fui-as-app <project-directory>/);
   }
 });

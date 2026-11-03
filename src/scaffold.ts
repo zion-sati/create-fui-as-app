@@ -94,11 +94,18 @@ function parseCliOptions(argv: readonly string[]): ParsedCliOptions {
   return { requestedPath, template, error: null };
 }
 
+const USAGE = "Usage: create-fui-as-app <project-directory> [--template hello|mvc]";
+
 function printUsage(logger: LoggerLike): void {
-  logger.error("Usage: create-fui-as-app <project-directory> [--template hello|mvc]");
+  logger.error(USAGE);
 }
 
 export function runCli(argv: readonly string[], cwd: string, logger: LoggerLike): number {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    logger.log(USAGE);
+    return 0;
+  }
+
   const parsed = parseCliOptions(argv);
   if (parsed.error !== null) {
     logger.error(parsed.error);
